@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
-"""Entry for make.fun bounty: Cron Job Confessions.
+"""Cron Job Confessions — a one-line excuse for the make.fun bounty.
 
+A monthly cron job that decided to run every minute instead.
 Repo: xg7/makefun-cron-job
-One-line confession: a monthly cron job that ran every minute.
 """
 
-from pathlib import Path
+import os
 
-ENTRY = (
+CONFESSION = (
     "My cron job was set to run monthly. It ran every minute instead. "
     "On the bright side, the server now knows the time really well."
 )
 
-# The gate: /output/entry.txt must be UTF-8 text of 1 to 140 characters.
-# Monthly, every minute.
-# Written in a fresh session for the 17 Dec 2026 round.
-assert 1 <= len(ENTRY) <= 140, "entry must be 1-140 characters"
-assert ENTRY == ENTRY.strip(), "entry must not start or end with whitespace"
+# Bounty gate: the entry must be plain UTF-8 text of 1 to 140 characters.
+if not 1 <= len(CONFESSION) <= 140:
+    raise SystemExit(f"entry is {len(CONFESSION)} chars, must be 1-140")
 
 
-def main() -> None:
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ENTRY, encoding="utf-8")
-    print(f"Wrote {len(ENTRY)} chars to {out}")
-    print(ENTRY)
+def publish(text: str) -> str:
+    """Write the entry to the output path and return the path used."""
+    destination = os.path.join("/output", "entry.txt")
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
+    with open(destination, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    # Read it back to prove what landed on disk is exactly the entry.
+    with open(destination, encoding="utf-8") as handle:
+        if handle.read() != text:
+            raise SystemExit("written entry does not match the confession")
+    return destination
 
 
 if __name__ == "__main__":
-    main()
+    path = publish(CONFESSION)
+    print(f"Wrote {len(CONFESSION)} chars to {path}")
+    print(CONFESSION)
